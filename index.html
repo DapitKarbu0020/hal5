@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Past Tense Master - Single Question</title>
+    <link href="./Simple Past Tense Master - Single Question_files/css2" rel="stylesheet">
+    <style>
+        /* ==================================== */
+        /* === DESAIN DAN PALET WARNA (Sama) === */
+        /* ==================================== */
+        :root {
+            --color-primary: #4A90E2;
+            --color-secondary: #FFC107;
+            --color-success: #7ED321;
+            --color-danger: #D0021B;
+            --color-bg: #F0F8FF;
+            --color-card-bg: #FFFFFF;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: var(--color-bg);
+            color: #333;
+            display: flex;
+            justify-content: center;
+            padding: 20px 10px;
+        }
+
+        .container {
+            background: var(--color-card-bg);
+            padding: 10px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+            background-image: linear-gradient(rgba(255, 255, 255, 0.6),
+                    rgba(255, 255, 255, 0.6)),
+                url("mod/back02.png");
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center center;
+            background-attachment: fixed;
+        }
+
+        h2 {
+            color: var(--color-primary);
+            font-size: 1.5em;
+            margin-bottom: 5px;
+            font-weight: 900;
+        }
+
+        /* Gaya baru untuk teks pertanyaan */
+        .question-text {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #555;
+            margin-bottom: 20px;
+            padding: 0 10px;
+        }
+
+        /* Verb List Hint */
+        .verb-list {
+            margin: 10px 0;
+            padding: 15px;
+            background: #EAF4FF;
+            border-radius: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            border: 2px dashed #D0E4FF;
+            /* Tambahkan margin atas untuk memisahkannya dari area input/gambar */
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+
+        .verb-hint {
+            background: var(--color-primary);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 1em;
+            font-weight: 700;
+            transition: transform 0.2s;
+        }
+
+        /* Single Question Card Style */
+        #question-container {
+            margin: 10px auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            /* Mengurangi min-height karena verb list pindah ke bawah */
+            min-height: 300px;
+        }
+
+        .current-item {
+            border: 5px solid #E0E0E0;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            background: var(--color-card-bg);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 400px;
+            transition: border-color 0.3s, background-color 0.3s;
+        }
+
+        .current-item img {
+            width: 100%;
+            max-width: 350px;
+            height: auto;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border: 3px solid var(--color-primary);
+            background-color: #F0F0F0;
+        }
+
+        .item-number {
+            display: block;
+            font-size: 1.8em;
+            font-weight: 900;
+            color: var(--color-secondary);
+            margin-bottom: 10px;
+        }
+
+        .current-item input {
+            width: 90%;
+            padding: 12px;
+            margin-top: 10px;
+            border: 3px solid #ccc;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.2em;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            transition: border-color 0.3s;
+        }
+
+        /* Action Buttons */
+        button {
+            padding: 12px 25px;
+            margin: 10px;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 700;
+            transition: background-color 0.3s, transform 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px;
+        }
+
+        #checkBtn {
+            background-color: var(--color-success);
+            color: white;
+            box-shadow: 0 4px #5AA31C;
+        }
+
+        #nextBtn {
+            background-color: var(--color-primary);
+            color: white;
+            box-shadow: 0 4px #3C7DC8;
+            display: none;
+        }
+
+        #resetBtn {
+            background-color: var(--color-secondary);
+            color: #333;
+            box-shadow: 0 4px #E0A800;
+            display: none;
+        }
+
+        /* Answer Feedback */
+        .correct {
+            border-color: var(--color-success) !important;
+            background-color: #E8FDE8;
+            border-width: 5px !important;
+        }
+
+        .incorrect {
+            border-color: var(--color-danger) !important;
+            background-color: #FEE8E8;
+            border-width: 5px !important;
+        }
+
+        .feedback {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 10px;
+            font-weight: 900;
+            font-size: 1.3em;
+            color: var(--color-primary);
+        }
+
+        /* ==================================== */
+        /* === START SCREEN & INSTRUCTIONS === */
+        /* ==================================== */
+        #start-screen {
+            padding: 30px;
+            border-radius: 15px;
+            background: var(--color-card-bg);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+        }
+
+        .instructions {
+            text-align: left;
+            margin: 0 auto 20px auto;
+            max-width: 600px;
+            padding: 15px;
+            border: 2px solid var(--color-primary);
+            border-radius: 12px;
+            background: #EAF4FF;
+        }
+
+        .instructions ol {
+            padding-left: 20px;
+            font-size: 1em;
+            color: #444;
+        }
+
+        /* ==================================== */
+        /* === POP-UP (Modal) STYLING BARU === */
+        /* ==================================== */
+
+        .modal-overlay {
+            display: none;
+            /* Sembunyikan secara default */
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: var(--color-card-bg);
+            padding: 40px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 450px;
+            text-align: center;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+            transform: scale(0.8);
+            transition: transform 0.3s ease-out;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-title {
+            font-size: 2.5em;
+            font-weight: 900;
+            margin-bottom: 15px;
+        }
+
+        .modal-score {
+            font-size: 3em;
+            font-weight: 900;
+            margin: 20px 0;
+        }
+
+        .modal-message {
+            font-size: 1.2em;
+            margin-bottom: 30px;
+        }
+
+        /* Pop-up specific colors */
+        .modal-content.success {
+            border: 5px solid var(--color-success);
+        }
+
+        .modal-content.danger {
+            border: 5px solid var(--color-danger);
+        }
+
+        /* ======================================= */
+        /* === Responsive CSS (Mobile) === */
+        /* ======================================= */
+        @media (max-width: 600px) {
+            body {
+                padding: 20px 10px;
+            }
+
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            button {
+                width: 100%;
+                margin: 5px 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>Simple Past Tense Master</h2>
+
+        <div id="top-verb-list" class="verb-list" style="display: none;">
+            <span class="verb-hint">laugh</span>
+            <span class="verb-hint">close the window</span>
+            <span class="verb-hint">introduce his friend</span>
+            <span class="verb-hint">greet</span>
+            <span class="verb-hint">wave goodbye</span>
+            <span class="verb-hint">walk to school</span>
+        </div>
+
+        <div id="start-screen" style="display: none;">
+            <h3 style="color: var(--color-secondary); font-size: 1.8em; margin-bottom: 15px;">Welcome, V2 Master! 🚀
+            </h3>
+            <div class="instructions">
+                <p style="font-weight: 700; margin-bottom: 10px; color: var(--color-primary);">How to Play:</p>
+                <ol>
+                    <li>🧐 Look at the picture: The picture shows an action that HAS ALREADY HAPPENED in the past.</li>
+                    <li>💡 Use the hint: Look at the Verb 1 list below to help you.</li>
+                    <li>✍️ Answer: Type the correct Verb 2 (Past Tense) in the answer box.</li>
+                    <li>✅ Check: Click 'Check Answer' to see your result!</li>
+                </ol>
+            </div>
+            <div class="verb-list" style="margin-top: 10px; margin-bottom: 30px;">
+                <span class="verb-hint">laugh</span>
+                <span class="verb-hint">close the window</span>
+                <span class="verb-hint">introduce his friend</span>
+                <span class="verb-hint">greet</span>
+                <span class="verb-hint">wave goodbye</span>
+                <span class="verb-hint">walk to school</span>
+            </div>
+            <button id="startBtn" onclick="startGame()"
+                style="background-color: var(--color-primary); color: white; box-shadow: 0 4px #3C7DC8; width: 80%; max-width: 300px;">
+                Let’s start the quiz!
+            </button>
+        </div>
+
+        <div id="quiz-content" style="display: block;">
+            <div id="question-container">
+            </div>
+
+            <p class="feedback" id="feedback"></p>
+
+            <div id="quiz-verb-list" class="verb-list">
+                <span class="verb-hint">laugh</span>
+                <span class="verb-hint">close the window</span>
+                <span class="verb-hint">introduce his friend</span>
+                <span class="verb-hint">greet</span>
+                <span class="verb-hint">wave goodbye</span>
+                <span class="verb-hint">walk to school</span>
+            </div>
+
+            <div id="button-area">
+                <button id="checkBtn" onclick="checkCurrentAnswer()" style="display: inline-block;">Check
+                    Answer</button>
+                <button id="nextBtn" onclick="nextQuestion()" style="display: none;">Next Question</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="resultsModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-title" id="modalTitle"></div>
+            <div class="modal-score" id="modalScore"></div>
+            <div class="modal-message" id="modalMessage"></div>
+            <button onclick="startGame()">Start New Round</button>
+        </div>
+    </div>
+
+    <audio id="correctSound" src="sound/success-340660.mp3" preload="auto"></audio>
+    <audio id="wrongSound" src="sound/failure-1-89170.mp3" preload="auto"></audio>
+
+    <script>
+        // Data kunci jawaban dan PERTANYAAN BARU
+        const quizData = [
+            { id: 1, image: 'images/1.png', question: 'What did the boy do yesterday?', answer: 'laughed' },
+            { id: 2, image: 'images/2.png', question: 'What did she do when they met?', answer: 'introduced his friend' },
+            { id: 3, image: 'images/5.png', question: 'How did the boy get to school this morning?', answer: 'walked to school' },
+            { id: 4, image: 'images/4.png', question: 'What action did the woman perform to welcome her friend?', answer: 'greeted' },
+            { id: 5, image: 'images/3.png', question: 'What did the friends do before leaving?', answer: 'waved goodbye' },
+            { id: 6, image: 'images/6.png', question: 'What did the girl do to the window before going to bed?', answer: 'closed the window' }
+        ];
+
+        let shuffledQuizData = [];
+        let currentQuestionIndex = 0;
+        let correctCount = 0;
+
+        const questionContainer = document.getElementById('question-container');
+        const feedbackElement = document.getElementById('feedback');
+        const checkBtn = document.getElementById('checkBtn');
+        const nextBtn = document.getElementById('nextBtn');
+
+        const quizVerbList = document.getElementById('quiz-verb-list');
+
+        const startScreen = document.getElementById('start-screen');
+        const quizContent = document.getElementById('quiz-content');
+
+        const modalOverlay = document.getElementById('resultsModal');
+        const modalContent = modalOverlay.querySelector('.modal-content');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalScore = document.getElementById('modalScore');
+        const modalMessage = document.getElementById('modalMessage');
+
+        const correctSound = document.getElementById('correctSound');
+        const wrongSound = document.getElementById('wrongSound');
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function showStartScreen() {
+            modalOverlay.style.display = 'none';
+            startScreen.style.display = 'block';
+            quizContent.style.display = 'none';
+            feedbackElement.textContent = '';
+            questionContainer.innerHTML = '';
+        }
+
+        function startGame() {
+            startScreen.style.display = 'none';
+            quizContent.style.display = 'block';
+
+            modalOverlay.style.display = 'none';
+            modalOverlay.classList.remove('active');
+
+            if (quizVerbList) {
+                quizVerbList.style.display = 'flex';
+            }
+
+            shuffle(quizData);
+            shuffledQuizData = [...quizData];
+            currentQuestionIndex = 0;
+            correctCount = 0;
+            renderCurrentQuestion();
+        }
+
+        /**
+         * Fungsi untuk merender pertanyaan saat ini.
+         * MODIFIKASI: Menambahkan elemen div untuk teks pertanyaan.
+         */
+        function renderCurrentQuestion() {
+            nextBtn.style.display = 'none';
+            checkBtn.style.display = 'inline-block';
+            feedbackElement.textContent = '';
+
+            if (currentQuestionIndex < shuffledQuizData.length) {
+                const item = shuffledQuizData[currentQuestionIndex];
+                const uniqueTimestamp = new Date().getTime();
+
+                // Tambahkan elemen question-text di atas item card
+                questionContainer.innerHTML = `
+                    <div class="question-text">${item.question}</div>
+                    <div class="current-item" id="item-${item.id}">
+                        <span class="item-number">${currentQuestionIndex + 1} / ${shuffledQuizData.length}</span>
+                        <img src="${item.image}?v=${uniqueTimestamp}" alt="Picture ${item.id}">
+                        <input type="text" placeholder="Type your answer here" data-correct-answer="${item.answer.toLowerCase().trim()}" id="answer-input">
+                    </div>
+                `;
+
+                document.getElementById('answer-input').focus();
+            } else {
+                if (quizVerbList) {
+                    quizVerbList.style.display = 'none';
+                }
+                showFinalScore();
+            }
+        }
+
+        function checkCurrentAnswer() {
+            const input = document.getElementById('answer-input');
+            const itemDiv = input.closest('.current-item');
+
+            if (!input) return;
+
+            const userAnswer = input.value.toLowerCase().trim();
+            const correctAnswer = input.getAttribute('data-correct-answer');
+
+            itemDiv.classList.remove('correct', 'incorrect');
+            input.classList.remove('correct', 'incorrect');
+            input.disabled = true;
+
+            if (userAnswer === correctAnswer) {
+                itemDiv.classList.add('correct');
+                input.classList.add('correct');
+                feedbackElement.textContent = "✅ Correct! Great job!";
+                feedbackElement.style.color = 'var(--color-success)';
+                correctCount++;
+                correctSound.play().catch(e => console.log('Correct sound failed:', e));
+            } else {
+                itemDiv.classList.add('incorrect');
+                input.classList.add('incorrect');
+                feedbackElement.innerHTML = `❌ Incorrect. The correct V2 is: <strong>${correctAnswer}</strong>`;
+                feedbackElement.style.color = 'var(--color-danger)';
+                wrongSound.play().catch(e => console.log('Wrong sound failed:', e));
+            }
+
+            checkBtn.style.display = 'none';
+            nextBtn.style.display = 'inline-block';
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            renderCurrentQuestion();
+        }
+
+        function showFinalScore() {
+            questionContainer.innerHTML = '';
+
+            checkBtn.style.display = 'none';
+            nextBtn.style.display = 'none';
+
+            const totalQuestions = shuffledQuizData.length;
+            const percentage = Math.round((correctCount / totalQuestions) * 100);
+
+            modalScore.textContent = `${correctCount} / ${totalQuestions}`;
+            modalContent.classList.remove('success', 'danger');
+
+            if (correctCount === totalQuestions) {
+                modalTitle.textContent = "CONGRATULATIONS!";
+                modalMessage.textContent = `Amazing! You got a perfect score of ${percentage}%! You are a Past Tense Master!`;
+                modalContent.classList.add('success');
+                modalTitle.style.color = 'var(--color-success)';
+                correctSound.play().catch(e => console.log('Correct sound failed:', e));
+            } else if (correctCount >= totalQuestions / 2) {
+                modalTitle.textContent = "Good Effort!";
+                modalMessage.textContent = `You scored ${percentage}%. You're close! Review the V2 verbs and try again.`;
+                modalContent.classList.add('success');
+                modalTitle.style.color = 'var(--color-primary)';
+                wrongSound.play().catch(e => console.log('Wrong sound failed:', e));
+            } else {
+                modalTitle.textContent = "Keep Practicing!";
+                modalMessage.textContent = `You scored ${percentage}%. Don't give up! Look at the hints and try again.`;
+                modalContent.classList.add('danger');
+                modalTitle.style.color = 'var(--color-danger)';
+                wrongSound.play().catch(e => console.log('Wrong sound failed:', e));
+            }
+
+            modalOverlay.style.display = 'flex';
+            setTimeout(() => {
+                modalOverlay.classList.add('active');
+            }, 50);
+        }
+
+        document.addEventListener('DOMContentLoaded', showStartScreen);
+    </script>
+</body>
+
+</html>
